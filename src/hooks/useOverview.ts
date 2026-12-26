@@ -18,14 +18,25 @@ export function useOverview(refreshMs = 30_000) {
         setError(null);
       }
     } catch (cause) {
-      if (mounted.current) setError(cause instanceof Error ? cause.message : 'Error desconocido');
+      if (mounted.current) {
+        setError(cause instanceof Error ? cause.message : 'Error desconocido');
+      }
     }
   }, []);
 
   useEffect(() => {
     mounted.current = true;
-    void refresh();
-    const id = setInterval(() => void refresh(), refreshMs);
+    
+    const fetchData = async () => {
+      await refresh();
+    };
+
+    fetchData();
+
+    const id = setInterval(() => {
+      fetchData();
+    }, refreshMs);
+
     return () => {
       mounted.current = false;
       clearInterval(id);
